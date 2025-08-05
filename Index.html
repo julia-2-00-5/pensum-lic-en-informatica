@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Malla Curricular - Informática</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f7f9fb;
+      margin: 0;
+      padding: 1rem;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .cuatrimestre {
+      margin: 1rem 0;
+      background-color: #fff;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .cuatrimestre h2 {
+      color: #444;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.5rem;
+      text-align: center;
+    }
+    th {
+      background-color: #e3ecf4;
+    }
+    .materia {
+      cursor: pointer;
+    }
+    .aprobado {
+      background-color: #c8f7c5 !important;
+    }
+    .bloqueado {
+      background-color: #f4dada;
+      cursor: not-allowed;
+    }
+    .tooltip {
+      position: relative;
+    }
+    .tooltip:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      background-color: #333;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 5px;
+      white-space: nowrap;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <h1>Malla Curricular Lic. en Informática</h1>
+  <div id="malla"></div>
+
+  <script>
+    const materias = [
+      { cuatrimestre: 1, asignaturas: [
+        { codigo: "IDI-301", nombre: "INGLÉS BÁSICO", prerequisitos: [] },
+        { codigo: "LIN-101", nombre: "INTRODUCCIÓN A LA LENGUA ESPAÑOLA", prerequisitos: [] },
+        { codigo: "SOC-102", nombre: "INTRODUCCIÓN A LAS CIENCIAS SOCIALES", prerequisitos: [] },
+        { codigo: "MAT-101", nombre: "MATEMÁTICA SUPERIOR I", prerequisitos: [] },
+        { codigo: "ORI-100", nombre: "ORIENTACIÓN UNIVERSITARIA", prerequisitos: [] },
+      ]},
+      { cuatrimestre: 2, asignaturas: [
+        { codigo: "BIO-102", nombre: "BIOLOGIA GENERAL", prerequisitos: [] },
+        { codigo: "LIN-102", nombre: "CURSO DE REDACCIÓN GENERAL", prerequisitos: ["LIN-101"] },
+        { codigo: "TEO-101", nombre: "FUNDAMENTOS BÍBLICOS Y TEOLÓGICOS", prerequisitos: [] },
+        { codigo: "IDI-302", nombre: "INGLÉS INTERMEDIO", prerequisitos: ["IDI-301"] },
+        { codigo: "INF-101", nombre: "INTRODUCCIÓN A LA INFORMÁTICA", prerequisitos: [] },
+        { codigo: "MAT-102", nombre: "MATEMÁTICA SUPERIOR II", prerequisitos: ["MAT-101"] },
+      ]},
+      { cuatrimestre: 3, asignaturas: [
+        { codigo: "MAT-351", nombre: "CÁLCULO Y GEOMETRÍA ANALÍTICA I", prerequisitos: ["MAT-102"] },
+        { codigo: "HIS-301", nombre: "HISTORIA CRÍTICA DOMINICANA", prerequisitos: [] },
+        { codigo: "IDI-303", nombre: "INGLÉS SUPERIOR I (INMERSIÓN)", prerequisitos: ["IDI-302"] },
+        { codigo: "INF-340", nombre: "SISTEMA OPERATIVO I", prerequisitos: ["INF-101"] },
+        { codigo: "ISC-110", nombre: "SISTEMAS DIGITALES", prerequisitos: ["INF-101","MAT-101"] },
+      ]},
+      { cuatrimestre: 4, asignaturas: [
+        { codigo: "MAT-352", nombre: "CÁLCULO Y GEOMETRÍA ANALÍTICA II", prerequisitos: ["MAT-351"] },
+        { codigo: "TEO-200", nombre: "DOCTRINA SOCIAL DE LA IGLESIA", prerequisitos: ["TEO-101"] },
+        { codigo: "ADM-100", nombre: "FUNDAMENTO DE ADMINISTRACIÓN", prerequisitos: [] },
+        { codigo: "IDI-304", nombre: "INGLÉS SUPERIOR II (INMERSIÓN)", prerequisitos: ["IDI-303"] },
+        { codigo: "INF-122", nombre: "INTRODUCCIÓN A LA PROGRAMACIÓN", prerequisitos: ["INF-101"] },
+      ]},
+      { cuatrimestre: 5, asignaturas: [
+        { codigo: "EST-103", nombre: "ESTADÍSTICA PARA INFORMÁTICOS", prerequisitos: ["MAT-102"] },
+        { codigo: "INF-221", nombre: "ESTRUCTURA DE DATOS I", prerequisitos: ["INF-122"] },
+        { codigo: "INF-321", nombre: "LENGUAJE DE PROGRAMACIÓN I", prerequisitos: ["INF-122"] },
+        { codigo: "INF-121", nombre: "PROGRAMAS OFIMÁTICOS", prerequisitos: ["INF-340"] },
+        { codigo: "INF-342", nombre: "SISTEMA OPERATIVO II", prerequisitos: ["INF-340"] },
+      ]},
+      { cuatrimestre: 6, asignaturas: [
+        { codigo: "INF-445", nombre: "ANÁLISIS Y DISEÑO DE SISTEMAS I", prerequisitos: ["INF-321"] },
+        { codigo: "INF-450", nombre: "ESTRUCTURA DE DATOS II", prerequisitos: ["INF-221"] },
+        { codigo: "CON-100", nombre: "FUNDAMENTO DE CONTABILIDAD", prerequisitos: ["MAT-101"] },
+        { codigo: "PSI-100", nombre: "INTRODUCCIÓN A LA PSICOLOGÍA", prerequisitos: [] },
+        { codigo: "INF-331", nombre: "LENGUAJE DE PROGRAMACIÓN II", prerequisitos: ["INF-221","INF-321"] },
+      ]},
+      { cuatrimestre: 7, asignaturas: [
+        { codigo: "ADM-221", nombre: "ADMINISTRACIÓN DE PERSONAL I", prerequisitos: ["ADM-100"] },
+        { codigo: "INF-446", nombre: "ANÁLISIS Y DISEÑO DE SISTEMAS II", prerequisitos: ["INF-445"] },
+        { codigo: "INF-458", nombre: "BASES DE DATOS", prerequisitos: ["INF-445"] },
+        { codigo: "FIS-101", nombre: "FÍSICA I", prerequisitos: ["MAT-101"] },
+        { codigo: "INF-440", nombre: "HARDWARE", prerequisitos: ["INF-340"] },
+        { codigo: "FIL-322", nombre: "METODOLOGÍA DE LA INVESTIGACIÓN CIENTÍFICA", prerequisitos: ["EST-103"] },
+      ]},
+      { cuatrimestre: 8, asignaturas: [
+        { codigo: "INF-343", nombre: "ARQUITECTURA DEL COMPUTADOR", prerequisitos: ["INF-342"] },
+        { codigo: "ADM-438", nombre: "EMPRENDIMIENTO", prerequisitos: ["ADM-100"] },
+        { codigo: "ECO-100", nombre: "FUNDAMENTOS DE ECONOMÍA", prerequisitos: ["MAT-102"] },
+        { codigo: "DER-232", nombre: "PROPIEDAD INTELECTUAL Y DELITOS INFORMÁTICOS", prerequisitos: ["INF-101"] },
+        { codigo: "INF-322", nombre: "PROYECTO I", prerequisitos: ["INF-446","INF-458"] },
+        { codigo: "INF-460", nombre: "SEMINARIO I", prerequisitos: ["INF-446","INF-458"] },
+      ]},
+      { cuatrimestre: 9, asignaturas: [
+        { codigo: "INF-540", nombre: "DISEÑO DE PÁGINAS WEB I", prerequisitos: ["INF-460","INF-446"] },
+        { codigo: "FIL-324", nombre: "FORMULACIÓN Y EVALUACIÓN DE PROYECTOS", prerequisitos: ["FIL-322"] },
+        { codigo: "INF-631", nombre: "LENGUAJE DE PROGRAMACIÓN III", prerequisitos: ["INF-460","INF-331"] },
+        { codigo: "INF-454", nombre: "PROYECTO II", prerequisitos: ["INF-322","INF-460"] },
+        { codigo: "INF-447", nombre: "SISTEMAS Y PROCEDIMIENTOS", prerequisitos: ["INF-221"] },
+      ]},
+      { cuatrimestre: 10, asignaturas: [
+        { codigo: "INF-301", nombre: "ADMINISTRACIÓN DE CENTROS DE CÓMPUTO Y EVALUACIÓN DE PROPUESTAS", prerequisitos: ["FIL-324","INF-447"] },
+        { codigo: "INF-528", nombre: "CONECTIVIDAD", prerequisitos: ["INF-343"] },
+        { codigo: "INF-541", nombre: "DISEÑO DE PÁGINAS WEB II", prerequisitos: ["INF-540"] },
+        { codigo: "FIL-333", nombre: "ETICA PROFESIONAL PARA INFORMÁTICOS", prerequisitos: [] },
+        { codigo: "INF-455", nombre: "PROYECTO III", prerequisitos: ["INF-540","INF-631","INF-454"] },
+        { codigo: "INF-341", nombre: "SISTEMA DE INFORMACIÓN GERENCIAL", prerequisitos: ["FIL-324"] },
+      ]},
+      { cuatrimestre: 11, asignaturas: [
+        { codigo: "INF-461", nombre: "PASANTÍA", prerequisitos: ["INF-301","INF-528","INF-541","FIL-333","INF-455","INF-341"] },
+        { codigo: "INV-101", nombre: "ANTEPROYECTO DE GRADO", prerequisitos: ["FIL-324"] },
+        { codigo: "INF-459", nombre: "INGENIERÍA DE SOFTWARE", prerequisitos: ["INF-455"] },
+        { codigo: "INF-531", nombre: "SEGURIDAD INFORMÁTICA", prerequisitos: ["INF-445","INF-301"] },
+        { codigo: "INF-525", nombre: "TELEPROCESO", prerequisitos: ["INF-528"] },
+      ]},
+      { cuatrimestre: 12, asignaturas: [
+        { codigo: "INV-404", nombre: "TRABAJO DE GRADO", prerequisitos: ["INV-101","INF-459","INF-461","INF-531","INF-525"] },
+      ]},
+    ];
+
+    const aprobadas = new Set(JSON.parse(localStorage.getItem("materiasAprobadas") || "[]"));
+
+    function guardarProgreso() {
+      localStorage.setItem("materiasAprobadas", JSON.stringify([...aprobadas]));
+    }
+
+    function renderMalla() {
+      const contenedor = document.getElementById("malla");
+      contenedor.innerHTML = "";
+
+      materias.forEach(periodo => {
+        const div = document.createElement("div");
+        div.className = "cuatrimestre";
+
+        const titulo = document.createElement("h2");
+        titulo.textContent = `Cuatrimestre ${periodo.cuatrimestre}`;
+        div.appendChild(titulo);
+
+        const tabla = document.createElement("table");
+        const thead = document.createElement("thead");
+        thead.innerHTML = `<tr><th>Código</th><th>Nombre</th><th>Estado</th></tr>`;
+        tabla.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        periodo.asignaturas.forEach(m => {
+          const tr = document.createElement("tr");
+          const requisitosCumplidos = m.prerequisitos.every(p => aprobadas.has(p));
+          tr.className = "materia";
+
+          const tdCodigo = document.createElement("td");
+          tdCodigo.textContent = m.codigo;
+          const tdNombre = document.createElement("td");
+          tdNombre.textContent = m.nombre;
+
+          const tdEstado = document.createElement("td");
+          if (aprobadas.has(m.codigo)) {
+            tr.classList.add("aprobado");
+            tdEstado.textContent = "Aprobada ✅";
+          } else if (!requisitosCumplidos) {
+            tr.classList.add("bloqueado", "tooltip");
+            tr.dataset.tooltip = `Requiere: ${m.prerequisitos.join(", ")}`;
+            tdEstado.textContent = "Bloqueada ⛔";
+          } else {
+            tdEstado.textContent = "Disponible ✔️";
+          }
+
+          tr.onclick = () => {
+            if (!requisitosCumplidos) return;
+            if (aprobadas.has(m.codigo)) {
+              aprobadas.delete(m.codigo);
+            } else {
+              aprobadas.add(m.codigo);
+            }
+            guardarProgreso();
+            renderMalla();
+          };
+
+          tr.appendChild(tdCodigo);
+          tr.appendChild(tdNombre);
+          tr.appendChild(tdEstado);
+          tbody.appendChild(tr);
+        });
+        tabla.appendChild(tbody);
+        div.appendChild(tabla);
+        contenedor.appendChild(div);
+      });
+    }
+
+    renderMalla();
+  </script>
+</body>
+</html>
